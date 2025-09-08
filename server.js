@@ -152,10 +152,11 @@ app.post("/api/students", upload.single("profileImage"), async (req, res) => {
 
 
 // Update student
+const mongoose = require("mongoose");
+
 app.put("/api/students/:id", upload.single("profileImage"), async (req, res) => {
   try {
     const { email } = req.body;
-
 
     // 🔹 find student
     const student = await Student.findById(req.params.id);
@@ -165,7 +166,10 @@ app.put("/api/students/:id", upload.single("profileImage"), async (req, res) => 
 
     // 🔹 check only if email is changing
     if (email && email !== student.email) {
-      const existing = await Student.findOne({ email });
+      const existing = await Student.findOne({
+        email,
+        _id: { $ne: new mongoose.Types.ObjectId(req.params.id) }  // ✅ fixed
+      });
       if (existing) {
         return res.status(400).json({ error: "Email already in use by another student" });
       }
@@ -183,6 +187,7 @@ app.put("/api/students/:id", upload.single("profileImage"), async (req, res) => 
 
     const updated = await Student.findByIdAndUpdate(req.params.id, updateData, {
       new: true,
+      runValidators: true,
     });
 
     res.json(updated);
@@ -191,6 +196,21 @@ app.put("/api/students/:id", upload.single("profileImage"), async (req, res) => 
   }
 });
 
+
+
+app.get("/api/students/:id", async (req, res) => {
+  try {
+    const student = await Student.findById(req.params.id).populate("course");
+
+    if (!student) {
+      return res.status(404).json({ error: "Student not found" });
+    }
+
+    res.json(student);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 
 
 // Delete student
