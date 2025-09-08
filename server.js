@@ -5,7 +5,7 @@ const express = require('express');
 const cookieParser = require("cookie-parser");
 //const bodyParser = require("body-parser");
 const cloudinary = require("./utils/cloudinary");
-const Student = require("./models/student");
+const Student = require("./models/Student");
 const Course = require("./models/Course");
 const multer = require("multer");
 const app = express();
@@ -108,7 +108,7 @@ app.get("/api/students", async (req, res) => {
   try {
     const students = await Student.find().populate("course");
     res.json(students);
-    
+
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
